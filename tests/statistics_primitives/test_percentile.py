@@ -1,5 +1,6 @@
-from foghttp_benchmark.statistics import percentile
 import pytest
+
+from foghttp_benchmark.statistics import percentile
 
 
 @pytest.mark.parametrize(

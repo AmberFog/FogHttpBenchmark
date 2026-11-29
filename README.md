@@ -9,8 +9,9 @@ harness that shows real trade-offs across buffered HTTP workloads, redirects,
 pool contention, delay scenarios, resource usage, client lifecycle cost,
 compressed response decoding, response streaming, and proxy CONNECT routing.
 Zapros is measured in two forms when supported by a suite: `zapros` uses the
-standard Zapros network handler, while `zapros-pyreqwest` uses
-`zapros[pyreqwest]` and the PyReqwest-backed handler as a separate client row.
+standard Zapros network handler, while `zapros-pyreqwest` uses its PyReqwest
+handler as a separate client row. Both use the Zapros Brotli decoder for
+compressed responses.
 
 ## What It Measures
 
@@ -36,18 +37,33 @@ uv sync --locked
 The project dependency on `foghttp` is resolved from PyPI:
 
 ```toml
-"foghttp>=0.4.0,<0.5"
+"foghttp>=0.4.1,<0.5"
 ```
 
 To benchmark a different released version, change the dependency constraint and
 refresh the lock file. Avoid benchmarking a local editable checkout unless the
 explicit goal is pre-release development analysis.
 
-### Source-pinned streaming research
+### Testing a FogHTTP release candidate
 
-The opt-in streaming study builds an isolated release wheel from a reviewed
-FogHTTP source revision. See [preparation, profiles and evidence contracts](docs/async-streaming-research.md).
-The ordinary environment above continues to use the locked PyPI dependency.
+The default lock installs FogHTTP 0.4.1 from PyPI. To test the 0.4.2
+candidate in [PR #269](https://github.com/AmberFog/foghttp/pull/269), follow
+the [release-wheel preparation](docs/async-streaming-research.md#release-wheel-preparation)
+from the repository root. Use the resulting interpreter and manifest together
+for ordinary suites and streaming profiles. For example, after preparation:
+
+```bash
+export FOGHTTP_BENCHMARK_RESEARCH_MANIFEST="$research_dir/manifest.json"
+cd "$research_dir"
+venv/bin/python -I -m foghttp_benchmark --suite response-streaming \
+  --clients foghttp,httpx --modes async,sync --scenarios stream-64k \
+  --concurrency 1 --requests 2 --warmup 0 --repeats 1 \
+  --output-dir "$research_dir/streaming-smoke"
+```
+
+This checks the installed clients end to end. Review the reports for the
+requested client/mode rows, zero errors and complete reads. Use the larger
+suite workloads below for measurements, with the same interpreter and manifest.
 
 ### CLI configuration
 
@@ -376,8 +392,8 @@ only for long-running stages.
 
 ## Development
 
-Python 3.11 is the minimum supported version. Run the full tests on both 3.11
-and 3.14 when changing version-sensitive behavior.
+Python 3.11 is the minimum supported version. When changing interpreter-specific
+dependencies or TLS behavior, run the full tests on 3.11, 3.14 and 3.15.
 
 ```bash
 uv sync --locked --extra dev

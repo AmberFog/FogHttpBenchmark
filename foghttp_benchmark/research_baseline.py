@@ -34,10 +34,10 @@ class ResearchBaseline:
 FOGHTTP_BASELINE = ResearchBaseline(
     repository="https://github.com/AmberFog/foghttp.git",
     ref="refs/heads/release/0.4.2",
-    sha="51a25f232d3ef39869f1f182596ac64d7aab11f6",  # pragma: allowlist secret - public Git commit
+    sha="9525b26e0b4f51ba447bf860d9b4dc1aea036fbb",  # pragma: allowlist secret - public Git commit
     version="0.4.2",
     rust_version="1.95.0",
-    maturin_version="1.14.1",
-    setuptools_version="80.9.0",
-    wheel_version="0.45.1",
+    maturin_version="1.16.0",
+    setuptools_version="84.2.1",
+    wheel_version="0.48.0",
 )
