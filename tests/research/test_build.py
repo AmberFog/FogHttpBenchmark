@@ -37,7 +37,7 @@ def test_native_host_target_is_recorded_and_passed_to_the_release_build(
         "rustc": f"rustc 1.95.0\nrelease: 1.95.0\nhost: {target}\n",
         "cargo": "cargo 1.95.0 (fixture)",
         "uv": "uv 0.12.17",
-        "maturin": "maturin 1.14.1",
+        "maturin": f"maturin {research_build.FOGHTTP_BASELINE.maturin_version}",
         "build-packages": "{}",
     }
 

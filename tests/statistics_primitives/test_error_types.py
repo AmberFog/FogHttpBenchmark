@@ -1,7 +1,8 @@
 from collections.abc import Iterable
 
-from foghttp_benchmark.statistics import merge_error_types
 import pytest
+
+from foghttp_benchmark.statistics import merge_error_types
 
 
 @pytest.mark.parametrize("values", [[], [{}]], ids=["empty-input", "empty-counter"])

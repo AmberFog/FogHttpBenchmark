@@ -8,15 +8,19 @@ attribution is `insufficient_data`.
 
 ## Release-wheel preparation
 
-The TASK-124 investigation uses only commit
-`51a25f232d3ef39869f1f182596ac64d7aab11f6` from `AmberFog/foghttp`
-branch `release/0.4.2`. The preparation command refuses a missing or advanced
+The release candidate for [FogHTTP PR #269](https://github.com/AmberFog/foghttp/pull/269)
+uses commit `9525b26e0b4f51ba447bf860d9b4dc1aea036fbb` on `release/0.4.2`.
+This revision includes four fixes to upload and multipart cleanup since the
+previous candidate, `28c43927b6f23c3383855e066cd0ab6bdae0b568`.
+The earlier TASK-124 baseline was `51a25f232d3ef39869f1f182596ac64d7aab11f6`.
+Each set of results belongs to its recorded revision.
+The preparation command refuses a missing or advanced
 release branch. A new baseline requires a reviewed, explicit source change.
 
 The reviewed preset in
 [`research_baseline.py`](../foghttp_benchmark/research_baseline.py) owns the
-source and build pins: Rust/Cargo `1.95.0`, Maturin `1.14.1`, setuptools `80.9.0`
-and wheel `0.45.1`. Native preparation supports these host/target pairs:
+source and build pins: Rust/Cargo `1.95.0`, Maturin `1.16.0`, setuptools `84.2.1`
+and wheel `0.48.0`. Native preparation supports these host/target pairs:
 
 | Host | Native target |
 | --- | --- |

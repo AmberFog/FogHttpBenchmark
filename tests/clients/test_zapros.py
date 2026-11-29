@@ -2,13 +2,19 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import time
+from unittest.mock import patch
+
+import pytest
+import zapros
 
 from foghttp_benchmark.clients.registry import available_clients
 from foghttp_benchmark.clients.zapros_client import (
     ZAPROS_PYREQWEST_CLIENT,
     ZaprosSyncAdapter,
+    make_zapros_async,
     make_zapros_pyreqwest_async,
     make_zapros_pyreqwest_sync,
+    make_zapros_sync,
 )
 from foghttp_benchmark.constants import ASYNC_MODE, DEFAULT_CLIENTS, SYNC_MODE
 from foghttp_benchmark.models import ClientConfig
@@ -35,6 +41,29 @@ def test_available_clients_registers_zapros_pyreqwest_as_distinct_client() -> No
         (SYNC_MODE, "zapros"),
         (SYNC_MODE, ZAPROS_PYREQWEST_CLIENT),
     ]
+
+
+@pytest.mark.parametrize("async_mode", [True, False], ids=["async", "sync"])
+def test_zapros_std_handlers_use_http1_pool_limits(*, async_mode: bool) -> None:
+    config = ClientConfig(
+        concurrency=5,
+        request_limit=5,
+        per_origin_request_limit=3,
+        idle_connection_limit=2,
+        follow_redirects=False,
+        max_redirects=20,
+    )
+    handler_name = "AsyncStdNetworkHandler" if async_mode else "StdNetworkHandler"
+    with patch.object(zapros, handler_name, wraps=getattr(zapros, handler_name)) as constructor:
+        if async_mode:
+            asyncio.run(make_zapros_async(config).close())
+        else:
+            make_zapros_sync(config).close()
+
+    assert constructor.call_args.kwargs["http1"] == {
+        "max_connections_per_host": config.per_origin_request_limit,
+        "max_idle_connections_per_host": config.idle_connection_limit,
+    }
 
 
 def test_zapros_pyreqwest_factories_create_closeable_clients() -> None:

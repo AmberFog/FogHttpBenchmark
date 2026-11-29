@@ -1,8 +1,9 @@
 from collections.abc import Sequence
 from math import sqrt
 
-from foghttp_benchmark.statistics import coefficient_of_variation
 import pytest
+
+from foghttp_benchmark.statistics import coefficient_of_variation
 
 
 @pytest.mark.parametrize(
